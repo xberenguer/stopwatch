@@ -1,8 +1,8 @@
-# Stopwatch
+# Stopwatch for the Waveshare ESP32-S3-Touch-AMOLED-1.75C
 
-A two-button stopwatch for the round Waveshare ESP32-S3-Touch-AMOLED-1.75C, with lap timing, a hold-to-view battery percentage, and light sleep on battery power.
+A two-button Rust stopwatch for the round 466 × 466 AMOLED. Record laps without stopping the timer, hold to check the battery and wake straight into a new run.
 
-[Flash the standard app over USB](https://xn--sg8hhb.ws/flasher/?project=stopwatch) · [Standard release](https://github.com/xberenguer/stopwatch/releases/latest) · [Get the device](https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm)
+[Flash the standard app over USB][usb] · [Standard release][release] · [Get the device][board] · [Waveshare developer guide](docs/waveshare.md)
 
 <p align="center">
   <a href="previews/ready-charcoal.png" title="Ready"><img src="previews/ready-charcoal.png" width="144" alt="Ready stopwatch on a black circular display"></a>
@@ -14,42 +14,49 @@ A two-button stopwatch for the round Waveshare ESP32-S3-Touch-AMOLED-1.75C, with
 
 ## The 9,952-byte Rust build
 
-The [direct-boot stopwatch](direct-boot/) starts straight from the ESP32-S3 factory ROM. Its rounded typeface takes 824 bytes. A 16-row pixel buffer lets the watch update the changing digits while keeping just 14,912 bytes of pixels in memory.
-
 | Rust build | Image size | Use |
 | --- | ---: | --- |
-| [Direct boot](direct-boot/) | **9,952 bytes** | Reproducible bare-metal build. Display tested from RAM. |
-| [Standard app](bin/stopwatch-app.bin) | 182,256 bytes | Existing bootloader and [USB installer](https://xn--sg8hhb.ws/flasher/?project=stopwatch). |
+| [Standard app](bin/stopwatch-app.bin) | 182,256 bytes | [USB installer][usb] with the existing bootloader and factory app partition. |
+| [Direct boot](direct-boot/) | **9,952 bytes** | Reproducible bare-metal build. Display tested from RAM only. |
 
-The direct-boot image is **94.54% smaller**. It uses a different flash layout and a compact, redrawn face. **Use the standard app for the USB installer.** Direct boot replaces the normal bootloader and has yet to be tested from flash.
+The direct-boot image is **94.54% smaller** than the standard app. The ESP32-S3 factory ROM loads it straight into SRAM. Its rounded typeface takes 824 bytes. The watch redraws changing digits in a [14,912-byte RGB565 buffer](docs/waveshare.md#pixel-memory), 16 rows at a time.
 
-[See the rounded face and build instructions](direct-boot/README.md) · [Measured CPU results](direct-boot/cpu.json) · [Compare with Blood](https://github.com/xberenguer/stopwatch-blood#blood-vs-rust)
+**Use the standard app for USB installation.** Direct boot replaces the bootloader at offset zero and has yet to be tested from flash.
+
+[Rounded face and build instructions](direct-boot/README.md) · [Xtensa CPU tests](direct-boot/cpu.json) · [Compare with Blood][blood] · [Checksums](SHA256SUMS)
 
 ## Controls
 
 Hold the device with both buttons on top.
 
-| Tap | Running | Stopped | Asleep |
+| Tap | Running | Stopped | Screen off |
 |---|---|---|---|
 | Large, top left | Pause | Start or resume | Wake and start |
 | Small, top right | Record lap | Reset | Wake to zero |
 
-The first lap measures from the start. Later laps measure from the previous lap. The screen shows the most recent lap beneath the running total.
+The first lap measures from the start. Later laps measure from the previous lap. Pauses don’t count. The latest lap appears beneath the running total.
 
 ## Battery and sleep
 
-Start with the stopwatch stopped at zero. Use one continuous hold on the small button.
+With the stopwatch stopped at zero, press and hold the small button. If you just reset the timer, release the button first.
 
-- **At 0.6 seconds**, the screen goes dark. Release to sleep.
-- **At 1.2 seconds total**, the battery percentage appears in grey at the center. Release to turn the display off again and sleep.
+- **At 0.6 seconds**, the screen goes dark. Release to leave it off.
+- **At 1.2 seconds total**, the battery percentage appears in grey at the center if a reading is available. Release to turn the screen off again.
 
-On battery power, the standard app enters light sleep after you release. With that app on USB power, the USB flasher remains available while the screen is off.
+On battery power alone, the standard app can enter light sleep after release. On USB, the flasher stays available with the screen off.
 
 ## Build the standard app
 
-The standard app needs the Espressif Xtensa Rust toolchain, an ESP32-S3 GCC linker, and esptool 4.9.0.
+Run the host tests with stable Rust. The [firmware build](tools/build.py) also needs the Espressif Xtensa Rust toolchain, an ESP32-S3 GCC linker and esptool 4.9.0. It writes `bin/stopwatch-app.bin`.
 
 ```sh
 cargo +stable test --locked
 python3 tools/build.py
 ```
+
+[CO5300 display setup](docs/waveshare.md#co5300-display-setup) · [Offline checks](docs/waveshare.md#offline-checks) · [Credits](THIRD_PARTY.md)
+
+[usb]: https://xn--sg8hhb.ws/flasher/?project=stopwatch
+[release]: https://github.com/xberenguer/stopwatch/releases/latest
+[board]: https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm
+[blood]: https://github.com/xberenguer/stopwatch-blood#blood-vs-rust
