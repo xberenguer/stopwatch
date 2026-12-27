@@ -54,7 +54,7 @@ cargo +stable test --locked
 python3 tools/build.py
 ```
 
-[CO5300 display setup](docs/waveshare.md#co5300-display-setup) · [Offline checks](docs/waveshare.md#offline-checks) · [Credits](THIRD_PARTY.md)
+[CO5300 display setup](docs/waveshare.md#co5300-display-setup) · [Pixel buffer walkthrough](https://xn--sg8hhb.ws/projects/waveshare/) · [Offline checks](docs/waveshare.md#offline-checks) · [Credits](THIRD_PARTY.md)
 
 [usb]: https://xn--sg8hhb.ws/flasher/?project=stopwatch
 [release]: https://github.com/xberenguer/stopwatch/releases/latest
